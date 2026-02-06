@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CPS Test</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#111;color:white}
+.container{display:flex;gap:20px;padding:20px}
+.main{flex:3;background:#1c1c1c;border-radius:20px;padding:20px}
+.stats{display:flex;gap:15px;margin-bottom:20px}
+.stat{flex:1;padding:20px;border-radius:15px;text-align:center;font-size:22px}
+.timer{background:linear-gradient(135deg,#5b2be0,#3b82f6)}
+.cps{background:linear-gradient(135deg,#f97316,#fbbf24)}
+.score{background:linear-gradient(135deg,#22c55e,#84cc16)}
+.click-area{
+  height:350px;background:black;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;cursor:pointer;user-select:none
+}
+.side{flex:1;background:#1c1c1c;border-radius:20px;padding:15px}
+.test-btn{
+  width:100%;padding:15px;margin:8px 0;border:none;
+  border-radius:12px;background:#333;color:white;
+  font-size:18px;cursor:pointer
+}
+.test-btn.active{background:linear-gradient(135deg,#f97316,#fbbf24)}
+/* MODAL */
+#modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);
+  display:none;align-items:center;justify-content:center
+}
+.modal-box{
+  width:600px;background:#1c1c1c;border:4px solid orange;
+  border-radius:20px;padding:30px;text-align:center
+}
+.star{color:yellow;font-size:30px}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="main">
+  <div class="stats">
+    <div class="stat timer"><div id="time">0</div><small>Timer</small></div>
+    <div class="stat cps"><div id="cps">0</div><small>Click/s</small></div>
+    <div class="stat score"><div id="score">0</div><small>Score</small></div>
+  </div>
+  <div class="click-area" id="clickArea">
+    CLICK HERE TO START PLAYING
+  </div>
+</div>
+
+<div class="side">
+  <button class="test-btn" onclick="setTime(1)">1 SECOND</button>
+  <button class="test-btn" onclick="setTime(2)">2 SECOND</button>
+  <button class="test-btn active" onclick="setTime(5)">5 SECOND</button>
+  <button class="test-btn" onclick="setTime(10)">10 SECOND</button>
+  <button class="test-btn" onclick="setTime(15)">15 SECOND</button>
+  <button class="test-btn" onclick="setTime(30)">30 SECOND</button>
+  <button class="test-btn" onclick="setTime(60)">60 SECOND</button>
+</div>
+
+</div>
+
+<!-- RESULT MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <h2 style="color:orange">Your Rank is</h2>
+    <h1 id="rank" style="color:orange"></h1>
+    <div id="stars"></div>
+    <p>You clicked with <b><span id="finalCps"></span> CPS</b></p>
+    <p id="clickInfo"></p>
+    <p id="quote" style="font-style:italic"></p>
+    <button onclick="closeModal()" style="padding:15px 30px;border:none;border-radius:12px;background:orange;font-size:18px">
+      TRY AGAIN
+    </button>
+  </div>
+</div>
+
+<script>
+let duration=5,timeLeft=0,clicks=0,started=false,timer;
+
+const timeEl=time=document.getElementById("time");
+const cpsEl=document.getElementById("cps");
+const scoreEl=document.getElementById("score");
+const clickArea=document.getElementById("clickArea");
+
+function setTime(sec){
+  duration=sec;
+  document.querySelectorAll(".test-btn").forEach(b=>b.classList.remove("active"));
+  event.target.classList.add("active");
+  reset();
+}
+function reset(){
+  clearInterval(timer);
+  timeLeft=0;clicks=0;started=false;
+  timeEl.textContent=0;cpsEl.textContent=0;scoreEl.textContent=0;
+  clickArea.textContent="CLICK HERE TO START PLAYING";
+}
+clickArea.onclick=()=>{
+  if(!started){
+    started=true;clicks=0;timeLeft=duration;
+    timeEl.textContent=timeLeft;clickArea.textContent="CLICK!";
+    timer=setInterval(()=>{
+      timeLeft--;timeEl.textContent=timeLeft;
+      if(timeLeft<=0){
+        clearInterval(timer);started=false;
+        cpsEl.textContent=(clicks/duration).toFixed(2);
+        showResult();
+      }
+    },1000);
+  }
+  if(started){clicks++;scoreEl.textContent=clicks}
+}
+function getRank(cps){
+  if(cps<2)return["Snail 🐌",1,"Too slow"];
+  if(cps<4)return["Turtle 🐢",2,"Getting better"];
+  if(cps<6)return["Dog 🐕",3,"Nice speed"];
+  if(cps<8)return["Horse 🐎",4,"Fast fingers"];
+  if(cps<10)return["Cheetah 🐆",5,"Blazing fast"];
+  return["Falcon ⚡",5,"INSANE SPEED"];
+}
+function showResult(){
+  let cps=(clicks/duration).toFixed(2);
+  let r=getRank(cps);
+  document.getElementById("rank").textContent=r[0];
+  document.getElementById("stars").innerHTML="★".repeat(r[1]);
+  document.getElementById("finalCps").textContent=cps;
+  document.getElementById("clickInfo").textContent=`${clicks} Clicks in ${duration} Seconds`;
+  document.getElementById("quote").textContent=`"${r[2]}"`;
+  document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+  reset();
+}
+</script>
+
+</body>
+</html>
